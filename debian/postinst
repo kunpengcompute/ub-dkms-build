@@ -1,0 +1,13 @@
+#!/bin/sh
+set -e
+
+PKG_NAME="ub-os-component-dkms"
+
+DRV_VER=$(grep UB-OS-Component-Version /usr/share/doc/$PKG_NAME/control 2>/dev/null | awk '{print $2}')
+
+if [ "$1" = "configure" ] && [ -n "$DRV_VER" ]; then
+	dkms add -m $PKG_NAME -v $DRV_VER || true
+	dkms build -m $PKG_NAME -v $DRV_VER || true
+	dkms install -m $PKG_NAME -v $DRV_VER || true
+	depmod -a
+fi

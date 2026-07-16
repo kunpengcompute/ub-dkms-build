@@ -1,0 +1,7 @@
+#!/bin/sh
+set -e
+
+if [ "$1" = "remove" ] || [ "$1" = "deconfigure" ]; then
+	dkms remove -m ub-os-component-dkms -v 1.0.0 --all || true
+	depmod -a
+fi

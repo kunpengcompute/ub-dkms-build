@@ -1,0 +1,14 @@
+#!/usr/bin/make -f
+export DH_VERBOSE=1
+
+PKG_NAME := ub-os-component-dkms
+DRV_VER := $(shell awk '/UB-OS-Component-Version:/ {print $$2}' debian/control)
+
+%:
+	dh $@
+
+override_dh_auto_build:
+
+override_dh_auto_install:
+	mkdir -p $(DESTDIR)/usr/src/$(PKG_NAME)-$(DRV_VER)
+	cp -a ./* $(DESTDIR)/usr/src/$(PKG_NAME)-$(DRV_VER)/
