@@ -1,4 +1,4 @@
-ub-os-component-dkms (1.0.0-1) jammy; urgency=medium
+ub-os-component-dkms (PACKAGE_VERSION_NEED_TO_REPLACE-1) jammy; urgency=medium
 
   * init
 

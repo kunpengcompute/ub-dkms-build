@@ -1,14 +1,15 @@
 Name:           ub-os-component-dkms
-Version:        1.0.0
+Version:        PACKAGE_VERSION_NEED_TO_REPLACE
 Release:        1
 Summary:        UB OS Component (DKMS)
 License:        GPL
-BuildArch:      Aarch64
 Requires:       dkms
 Requires:       kernel-devel
 Requires:       make
 
 Source0:        ub-os-component-dkms-%{version}.tar.gz
+
+%global debug_package %{nil}
 
 %description
 The Out-Of-Tree kernel modules of UB OS Component

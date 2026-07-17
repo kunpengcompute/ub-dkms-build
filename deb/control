@@ -2,9 +2,10 @@ Source: ub-os-component-dkms
 Maintainer: will_niutao <niutao2@huawei.com>
 Section: kernel
 Priority: optional
+Build-Depends: dpkg-dev
 
 Package: ub-os-component-dkms
-Architecture: Aarch64
+Architecture: any
 Depends: dkms, linux-headers-generic, make, gcc
 Description: UB OS Component (DKMS)
  The Out-Of-Tree kernel modules of UB OS Component
