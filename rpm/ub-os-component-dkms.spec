@@ -3,7 +3,7 @@ Version:        1.0.0
 Release:        1
 Summary:        UB OS Component (DKMS)
 License:        GPL
-BuildArch:      noarch
+BuildArch:      Aarch64
 Requires:       dkms
 Requires:       kernel-devel
 Requires:       make

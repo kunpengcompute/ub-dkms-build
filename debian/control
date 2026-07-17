@@ -1,13 +1,10 @@
 Source: ub-os-component-dkms
-UB-OS-Component-Version: 1.0.0
 Maintainer: will_niutao <niutao2@huawei.com>
 Section: kernel
 Priority: optional
-Build-Depends: debhelper-compat (= 12)
 
 Package: ub-os-component-dkms
-Architecture: all
+Architecture: Aarch64
 Depends: dkms, linux-headers-generic, make, gcc
 Description: UB OS Component (DKMS)
  The Out-Of-Tree kernel modules of UB OS Component
-License: GPL
