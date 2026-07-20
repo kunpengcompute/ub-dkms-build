@@ -8,5 +8,4 @@ if [ "$1" = "configure" ] && [ -n "${PKG_VERSION}" ]; then
 	dkms add -m ${PKG_NAME} -v ${PKG_VERSION} || true
 	dkms build -m ${PKG_NAME} -v ${PKG_VERSION} || true
 	dkms install -m ${PKG_NAME} -v ${PKG_VERSION} || true
-	depmod -a
 fi

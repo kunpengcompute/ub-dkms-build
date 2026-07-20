@@ -6,6 +6,8 @@ SUPPORT_VENDOR=("v1" "t1")
 PKG_TYPE=$1
 VENDOR=$2
 PKG_VERSION=$3
+
+ARCH=`uname -m`
 ROOT_DIR=${PWD}
 BUILD_DIR=${ROOT_DIR}/build
 BUILD_TMP_DIR=${ROOT_DIR}/build/tmp
@@ -73,6 +75,7 @@ build_rpm()
     tar -xf ${PKG_VERSION}.tar.gz
     cp ${ROOT_DIR}/dkms.conf ${BUILD_TMP_DIR}/${SRC_PKG_NAME}/
     cp ${ROOT_DIR}/vendor/dkms_vendor_${VENDOR}.conf ${BUILD_TMP_DIR}/${SRC_PKG_NAME}/dkms_vendor.conf
+    sed -i "s/PACKAGE_VERSION_NEED_TO_REPLACE/${PKG_VERSION}/g" ${BUILD_TMP_DIR}/${SRC_PKG_NAME}/dkms.conf
     tar -czf ${SRC_PKG_NAME}.tar.gz ${SRC_PKG_NAME}
 
     cp ${ROOT_DIR}/rpm/${PKG_NAME}.spec ${BUILD_TMP_DIR}/

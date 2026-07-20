@@ -30,7 +30,6 @@ cp -a . $RPM_BUILD_ROOT/usr/src/ub-os-component-dkms-%{version}/
 dkms add -m ub-os-component-dkms -v %{version} || true
 dkms build -m ub-os-component-dkms -v %{version} || true
 dkms install -m ub-os-component-dkms -v %{version} || true
-depmod -a
 
 %preun
 dkms remove -m ub-os-component-dkms -v %{version} --all || true
