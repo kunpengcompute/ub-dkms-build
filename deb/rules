@@ -13,7 +13,6 @@ override_dh_auto_build:
 override_dh_auto_install:
 	mkdir -p $(STAGING)/usr/src/$(PKG_NAME)-$(PKG_VERSION)
 	cp -a dkms.conf $(STAGING)/usr/src/$(PKG_NAME)-$(PKG_VERSION)/
-	cp -a dkms_vendor.conf $(STAGING)/usr/src/$(PKG_NAME)-$(PKG_VERSION)/
 	cp -a Makefile $(STAGING)/usr/src/$(PKG_NAME)-$(PKG_VERSION)/
 	cp -a drivers $(STAGING)/usr/src/$(PKG_NAME)-$(PKG_VERSION)/
 	cp -a include $(STAGING)/usr/src/$(PKG_NAME)-$(PKG_VERSION)/

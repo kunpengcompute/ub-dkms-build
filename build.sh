@@ -45,14 +45,19 @@ download_pkg()
     fi
 }
 
+mk_dkms_conf()
+{
+    cp ${ROOT_DIR}/vendor/dkms_vendor_${VENDOR}.conf ${BUILD_TMP_DIR}/${SRC_PKG_NAME}/dkms.conf
+    cat ${ROOT_DIR}/dkms_base.conf >> ${BUILD_TMP_DIR}/${SRC_PKG_NAME}/dkms.conf
+    sed -i "s/PACKAGE_VERSION_NEED_TO_REPLACE/${PKG_VERSION}/g" ${BUILD_TMP_DIR}/${SRC_PKG_NAME}/dkms.conf
+}
+
 build_deb()
 {
     tar -xf ${PKG_VERSION}.tar.gz
-    cp ${ROOT_DIR}/dkms.conf ${BUILD_TMP_DIR}/${SRC_PKG_NAME}/
-    cp ${ROOT_DIR}/vendor/dkms_vendor_${VENDOR}.conf ${BUILD_TMP_DIR}/${SRC_PKG_NAME}/dkms_vendor.conf
+    mk_dkms_conf
 
     cp -r ${ROOT_DIR}/deb ${BUILD_TMP_DIR}/${SRC_PKG_NAME}/debian
-
     find ${BUILD_TMP_DIR}/${SRC_PKG_NAME}/debian -type f | xargs sed -i "s/PACKAGE_VERSION_NEED_TO_REPLACE/${PKG_VERSION}/g"
 
     cd ${BUILD_TMP_DIR}/${SRC_PKG_NAME}/
@@ -73,9 +78,7 @@ build_deb()
 build_rpm()
 {
     tar -xf ${PKG_VERSION}.tar.gz
-    cp ${ROOT_DIR}/dkms.conf ${BUILD_TMP_DIR}/${SRC_PKG_NAME}/
-    cp ${ROOT_DIR}/vendor/dkms_vendor_${VENDOR}.conf ${BUILD_TMP_DIR}/${SRC_PKG_NAME}/dkms_vendor.conf
-    sed -i "s/PACKAGE_VERSION_NEED_TO_REPLACE/${PKG_VERSION}/g" ${BUILD_TMP_DIR}/${SRC_PKG_NAME}/dkms.conf
+    mk_dkms_conf
     tar -czf ${SRC_PKG_NAME}.tar.gz ${SRC_PKG_NAME}
 
     cp ${ROOT_DIR}/rpm/${PKG_NAME}.spec ${BUILD_TMP_DIR}/
