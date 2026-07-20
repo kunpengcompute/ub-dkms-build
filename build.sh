@@ -48,6 +48,7 @@ download_pkg()
 mk_dkms_conf()
 {
     cp ${ROOT_DIR}/vendor/dkms_vendor_${VENDOR}.conf ${BUILD_TMP_DIR}/${SRC_PKG_NAME}/dkms.conf
+    cp ${ROOT_DIR}/dkms_post_build.sh ${BUILD_TMP_DIR}/${SRC_PKG_NAME}/
     cat ${ROOT_DIR}/dkms_base.conf >> ${BUILD_TMP_DIR}/${SRC_PKG_NAME}/dkms.conf
     sed -i "s/PACKAGE_VERSION_NEED_TO_REPLACE/${PKG_VERSION}/g" ${BUILD_TMP_DIR}/${SRC_PKG_NAME}/dkms.conf
 }
