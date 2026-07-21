@@ -6,6 +6,9 @@ SUPPORT_VENDOR=("v1" "t1")
 PKG_TYPE=$1
 VENDOR=$2
 PKG_VERSION=$3
+BUILD_DEVEL=0
+KERNELVER=""
+shift 3
 
 ARCH=`uname -m`
 ROOT_DIR=${PWD}
@@ -18,18 +21,40 @@ SRC_PKG_NAME=${PKG_NAME}-${PKG_VERSION}
 usage()
 {
     echo "$1"
-    echo "$0 <type> <vendor> <version>"
+    echo "$0 <type> <vendor> <version> [--kernelver=xxx|--devel]"
     echo ""
     echo "Build dkms package"
     echo ""
-    echo "  <type>     support: ${SUPPORT_TYPE[*]}"
-    echo "  <vendor>   support: ${SUPPORT_VENDOR[*]}"
-    echo "  <version>  the version of ub-os-component-dkms, build system will download tarball from"
-    echo "             https://raw.gitcode.com/kunpengcompute/ub-os-component-dkms/archive/refs/heads/<version>.tar.gz"
-    echo "             so, before build, developer should create a tag in "
-    echo "             https://gitcode.com/kunpengcompute/ub-os-component-dkms"
+    echo "  <type>        support: ${SUPPORT_TYPE[*]}"
+    echo "  <vendor>      support: ${SUPPORT_VENDOR[*]}"
+    echo "  <version>     the version of ub-os-component-dkms, build system will download tarball from"
+    echo "                https://raw.gitcode.com/kunpengcompute/ub-os-component-dkms/archive/refs/heads/<version>.tar.gz"
+    echo "                so, before build, developer should create a tag in "
+    echo "                https://gitcode.com/kunpengcompute/ub-os-component-dkms"
+    echo "--kernelver=xxx compile ub-os-component-dkms based on specified kernel version"
+    echo "--devel         build the binary package and development package"
 
     exit 1
+}
+
+parse_param()
+{
+    while [[ $# -gt 0 ]]; do
+        arg="$1"
+        case "$arg" in
+        --kernelver=*)
+            KERNELVER="${arg#--kernelver=}"
+            shift
+            ;;
+        --devel)
+            BUILD_DEVEL=1
+            shift
+            ;;
+        *)
+            usage "Invalid param: $arg"
+            ;;
+        esac
+    done
 }
 
 download_pkg()
@@ -48,7 +73,6 @@ download_pkg()
 mk_dkms_conf()
 {
     cp ${ROOT_DIR}/vendor/dkms_vendor_${VENDOR}.conf ${BUILD_TMP_DIR}/${SRC_PKG_NAME}/dkms.conf
-    cp ${ROOT_DIR}/dkms_post_build.sh ${BUILD_TMP_DIR}/${SRC_PKG_NAME}/
     cat ${ROOT_DIR}/dkms_base.conf >> ${BUILD_TMP_DIR}/${SRC_PKG_NAME}/dkms.conf
     sed -i "s/PACKAGE_VERSION_NEED_TO_REPLACE/${PKG_VERSION}/g" ${BUILD_TMP_DIR}/${SRC_PKG_NAME}/dkms.conf
 }
@@ -87,7 +111,11 @@ build_rpm()
     mkdir -p /${USER}/rpmbuild/SOURCES/
     cp ${SRC_PKG_NAME}.tar.gz /${USER}/rpmbuild/SOURCES/
 
-    rpmbuild -ba ${BUILD_TMP_DIR}/${PKG_NAME}.spec
+    rpmdefine=()
+    [[ "${KERNELVER}" != "" ]] && rpmdefine+=(--define "kernelver ${KERNELVER}")
+    [[ "${BUILD_DEVEL}" != "" ]] && rpmdefine+=(--define "with_devel 1")
+
+    rpmbuild -ba ${BUILD_TMP_DIR}/${PKG_NAME}.spec "${rpmdefine[@]}"
 
     bin_rpm=`ls /${USER}/rpmbuild/RPMS/${ARCH}/${PKG_NAME}-${PKG_VERSION}-*.rpm | wc -l`
     src_rpm=`ls /${USER}/rpmbuild/SRPMS/${PKG_NAME}-${PKG_VERSION}-*.rpm | wc -l`
@@ -97,8 +125,13 @@ build_rpm()
         exit 1
     fi
 
-    mv /${USER}/rpmbuild/RPMS/${ARCH}/${PKG_NAME}-${PKG_VERSION}-*.rpm ${VENDOR_BUILD_DIR}/binary/
-    mv /${USER}/rpmbuild/SRPMS/${PKG_NAME}-${PKG_VERSION}-*.rpm ${VENDOR_BUILD_DIR}/source/
+    cp /${USER}/rpmbuild/RPMS/${ARCH}/${PKG_NAME}-${PKG_VERSION}-*.rpm ${VENDOR_BUILD_DIR}/binary/
+    if [ "${BUILD_DEVEL}" != "" ]
+    then
+        cp /${USER}/rpmbuild/RPMS/${ARCH}/${PKG_NAME}-bin-${PKG_VERSION}-*.rpm ${VENDOR_BUILD_DIR}/binary/
+        cp /${USER}/rpmbuild/RPMS/${ARCH}/${PKG_NAME}-devel-${PKG_VERSION}-*.rpm ${VENDOR_BUILD_DIR}/binary/
+    fi
+    cp /${USER}/rpmbuild/SRPMS/${PKG_NAME}-${PKG_VERSION}-*.rpm ${VENDOR_BUILD_DIR}/source/
 }
 
 main()
@@ -106,6 +139,7 @@ main()
     [[ " ${SUPPORT_TYPE[*]} " =~ " ${PKG_TYPE} " ]] || usage "Invalid <type>"
     [[ " ${SUPPORT_VENDOR[*]} " =~ " ${VENDOR} " ]] || usage "Invalid <vendor>"
     [[ "${PKG_VERSION}" == "" ]] && usage "Invalid <version>"
+    parse_param "$@"
 
     rm -rf ${BUILD_DIR}
     mkdir ${BUILD_DIR}
@@ -129,4 +163,4 @@ main()
     esac
 }
 
-main
+main "$@"
