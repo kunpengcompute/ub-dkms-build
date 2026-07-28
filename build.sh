@@ -7,7 +7,7 @@ PKG_TYPE=$1
 VENDOR=$2
 PKG_VERSION=$3
 BUILD_DEVEL=""
-KERNELVER=""
+KERNELVER=`uname -r`
 shift 3
 
 ARCH=`uname -m`
@@ -103,8 +103,13 @@ build_deb()
     fi
 
     cp ${deb_f} ${VENDOR_BUILD_DIR}/dkms/
-    [[ -n "${BUILD_DEVEL}" ]] && cp ${bin_f} ${VENDOR_BUILD_DIR}/binary/${kernelver}/
     cp ${tar_f} ${VENDOR_BUILD_DIR}/source/
+
+    if [ "${BUILD_DEVEL}" != "" ]
+    then
+        mkdir -p mkdir -p ${VENDOR_BUILD_DIR}/binary/${KERNELVER}/
+        cp ${bin_f} ${VENDOR_BUILD_DIR}/binary/${KERNELVER}/
+    fi
 }
 
 build_rpm()
@@ -133,12 +138,14 @@ build_rpm()
     fi
 
     cp /${USER}/rpmbuild/RPMS/${ARCH}/${PKG_NAME}-${PKG_VERSION}-*.rpm ${VENDOR_BUILD_DIR}/dkms/
+    cp /${USER}/rpmbuild/SRPMS/${PKG_NAME}-${PKG_VERSION}-*.rpm ${VENDOR_BUILD_DIR}/source/
+
     if [ "${BUILD_DEVEL}" != "" ]
     then
-        cp /${USER}/rpmbuild/RPMS/${ARCH}/${PKG_NAME}-kmod-${PKG_VERSION}-*.rpm ${VENDOR_BUILD_DIR}/binary/${kernelver}/
-        cp /${USER}/rpmbuild/RPMS/${ARCH}/${PKG_NAME}-devel-${PKG_VERSION}-*.rpm ${VENDOR_BUILD_DIR}/binary/${kernelver}/
+        mkdir -p mkdir -p ${VENDOR_BUILD_DIR}/binary/${KERNELVER}/
+        cp /${USER}/rpmbuild/RPMS/${ARCH}/${PKG_NAME}-kmod-${PKG_VERSION}-*.rpm ${VENDOR_BUILD_DIR}/binary/${KERNELVER}/
+        cp /${USER}/rpmbuild/RPMS/${ARCH}/${PKG_NAME}-devel-${PKG_VERSION}-*.rpm ${VENDOR_BUILD_DIR}/binary/${KERNELVER}/
     fi
-    cp /${USER}/rpmbuild/SRPMS/${PKG_NAME}-${PKG_VERSION}-*.rpm ${VENDOR_BUILD_DIR}/source/
 }
 
 main()
@@ -153,7 +160,6 @@ main()
     mkdir -p ${BUILD_TMP_DIR}
     mkdir -p ${VENDOR_BUILD_DIR}
     mkdir -p ${VENDOR_BUILD_DIR}/source
-    mkdir -p ${VENDOR_BUILD_DIR}/binary/${kernelver}/
     mkdir -p ${VENDOR_BUILD_DIR}/dkms
 
     download_pkg

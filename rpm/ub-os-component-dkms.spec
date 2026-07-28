@@ -17,18 +17,18 @@ Source0:        ub-os-component-dkms-%{version}.tar.gz
 The Out-Of-Tree kernel modules of UB OS Component
 
 %if %{with_devel}
-%package kmod-%{kernelver}
+%package kmod
 Summary:        UB OS component binary package
 BuildRequires:  kernel-devel,gcc,make
 
-%description kmod-%{kernelver}
+%description kmod
 UB OS component binary kernel modules
 
-%package devel-%{kernelver}
+%package devel
 Summary:        UB OS component development package
 BuildRequires:  kernel-devel,gcc,make
 
-%description devel-%{kernelver}
+%description devel
 UB OS component development files, including header files and Module.symvers
 for secondary development.
 %endif
@@ -47,7 +47,7 @@ rm -rf %{buildroot}
 %if %{with_devel}
 #install ub-os-component-dkms-bin
 mkdir -p %{buildroot}/lib/modules/%{kernelver}/updates/
-find %{_builddir}%{name}-%{version} -name "*.ko" | xargs -I {} cp -a {} %{buildroot}/lib/modules/%{kernelver}/updates/
+find %{_builddir}/%{name}-%{version} -name "*.ko" | xargs -I {} cp -a {} %{buildroot}/lib/modules/%{kernelver}/updates/
 
 #install ub-os-component-dkms-devel
 mkdir -p %{buildroot}/usr/src/%{name}-devel-%{version}
@@ -73,16 +73,16 @@ dkms remove -m %{name} -v %{version} --all || true
 /usr/src/%{name}-%{version}/
 
 %if %{with_devel}
-%files kmod-%{kernelver}
+%files kmod
 /lib/modules/%{kernelver}/updates/
 
-%post kmod-%{kernelver}
+%post kmod
 depmod -a
 
-%postun kmod-%{kernelver}
+%postun kmod
 depmod -a
 
-%files devel-%{kernelver}
+%files devel
 /usr/src/%{name}-devel-%{version}/
 %endif
 
