@@ -10,3 +10,16 @@ Architecture: any
 Depends: dkms, linux-headers-generic, make, gcc
 Description: UB OS Component (DKMS)
  The Out-Of-Tree kernel modules of UB OS Component
+
+Package: ub-os-component-dkms-kmod
+Architecture: any
+Depends: dkms, linux-headers-generic, make, gcc
+Description: UB OS component binary package
+ UB OS component binary kernel modules
+
+Package: ub-os-component-dkms-dev
+Architecture: any
+Depends: make, gcc
+Description: UB OS component development package
+ UB OS component development files, including header files and Module.symvers
+ for secondary development.

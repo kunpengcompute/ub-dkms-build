@@ -6,7 +6,7 @@ SUPPORT_VENDOR=("v1" "t1")
 PKG_TYPE=$1
 VENDOR=$2
 PKG_VERSION=$3
-BUILD_DEVEL=0
+BUILD_DEVEL=""
 KERNELVER=""
 shift 3
 
@@ -86,18 +86,25 @@ build_deb()
     find ${BUILD_TMP_DIR}/${SRC_PKG_NAME}/debian -type f | xargs sed -i "s/PACKAGE_VERSION_NEED_TO_REPLACE/${PKG_VERSION}/g"
 
     cd ${BUILD_TMP_DIR}/${SRC_PKG_NAME}/
+
+    [[ -n "${KERNELVER}" ]] && export kernelver=${KERNELVER} || export kernelver=`uname -r`
+    [[ -n "${BUILD_DEVEL}" ]] && export with_devel=1 || export with_devel=0
+    
+    echo niutao $with_devel
     dpkg-buildpackage -us -uc
 
     deb_f=`ls ${BUILD_TMP_DIR}/${PKG_NAME}_${PKG_VERSION}-*.deb`
-    tar_f=`ls ${BUILD_TMP_DIR}/${PKG_NAME}_${PKG_VERSION}-*.tar.xz`
+    bin_f=`ls ${BUILD_TMP_DIR}/${PKG_NAME}-kmod_${PKG_VERSION}-*.deb ${BUILD_TMP_DIR}/${PKG_NAME}-dev_${PKG_VERSION}-*.deb`
+    tar_f=`ls ${BUILD_TMP_DIR}/${PKG_NAME}_${PKG_VERSION}-*.tar.gz`
     if [ ! -f ${deb_f} -o ! ${tar_f} ]
     then
         echo "ERROR: Build fail, package not found"
         exit 1
     fi
 
-    mv ${deb_f} ${VENDOR_BUILD_DIR}/binary/
-    mv ${tar_f} ${VENDOR_BUILD_DIR}/source/
+    cp ${deb_f} ${VENDOR_BUILD_DIR}/dkms/
+    [[ -n "${BUILD_DEVEL}" ]] && cp ${bin_f} ${VENDOR_BUILD_DIR}/binary/${kernelver}/
+    cp ${tar_f} ${VENDOR_BUILD_DIR}/source/
 }
 
 build_rpm()
@@ -125,11 +132,11 @@ build_rpm()
         exit 1
     fi
 
-    cp /${USER}/rpmbuild/RPMS/${ARCH}/${PKG_NAME}-${PKG_VERSION}-*.rpm ${VENDOR_BUILD_DIR}/binary/
+    cp /${USER}/rpmbuild/RPMS/${ARCH}/${PKG_NAME}-${PKG_VERSION}-*.rpm ${VENDOR_BUILD_DIR}/dkms/
     if [ "${BUILD_DEVEL}" != "" ]
     then
-        cp /${USER}/rpmbuild/RPMS/${ARCH}/${PKG_NAME}-bin-${PKG_VERSION}-*.rpm ${VENDOR_BUILD_DIR}/binary/
-        cp /${USER}/rpmbuild/RPMS/${ARCH}/${PKG_NAME}-devel-${PKG_VERSION}-*.rpm ${VENDOR_BUILD_DIR}/binary/
+        cp /${USER}/rpmbuild/RPMS/${ARCH}/${PKG_NAME}-kmod-${PKG_VERSION}-*.rpm ${VENDOR_BUILD_DIR}/binary/${kernelver}/
+        cp /${USER}/rpmbuild/RPMS/${ARCH}/${PKG_NAME}-devel-${PKG_VERSION}-*.rpm ${VENDOR_BUILD_DIR}/binary/${kernelver}/
     fi
     cp /${USER}/rpmbuild/SRPMS/${PKG_NAME}-${PKG_VERSION}-*.rpm ${VENDOR_BUILD_DIR}/source/
 }
@@ -142,11 +149,12 @@ main()
     parse_param "$@"
 
     rm -rf ${BUILD_DIR}
-    mkdir ${BUILD_DIR}
-    mkdir ${BUILD_TMP_DIR}
-    mkdir ${VENDOR_BUILD_DIR}
-    mkdir ${VENDOR_BUILD_DIR}/source
-    mkdir ${VENDOR_BUILD_DIR}/binary
+    mkdir -p ${BUILD_DIR}
+    mkdir -p ${BUILD_TMP_DIR}
+    mkdir -p ${VENDOR_BUILD_DIR}
+    mkdir -p ${VENDOR_BUILD_DIR}/source
+    mkdir -p ${VENDOR_BUILD_DIR}/binary/${kernelver}/
+    mkdir -p ${VENDOR_BUILD_DIR}/dkms
 
     download_pkg
 
@@ -164,3 +172,4 @@ main()
 }
 
 main "$@"
+

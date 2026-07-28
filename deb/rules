@@ -1,5 +1,9 @@
 #!/usr/bin/make -f
 export DH_VERBOSE=1
+with_devel ?= 0
+export with_devel
+kernelver ?= $(shell uname -r)
+export kernelver
 
 PKG_NAME := $(shell dpkg-parsechangelog -S Source)
 PKG_VERSION := $(shell dpkg-parsechangelog -S Version | cut -d'-' -f1)
@@ -9,11 +13,32 @@ STAGING := $(CURDIR)/debian/tmp
 	dh $@
 
 override_dh_auto_build:
+	if [ "${with_devel}" = "1" ]; then \
+		make -j`nproc` kernelver=${kernelver}; \
+	fi
+
+execute_before_dh_install:
+	sed -i "s/KERNELVER_NEED_TO_REPLACE/${kernelver}/g" debian/ub-os-component-dkms-kmod.install
 
 override_dh_auto_install:
+	mkdir -p $(STAGING)/lib/modules/${kernelver}/updates/
+	mkdir -p $(STAGING)/usr/src/$(PKG_NAME)-dev-$(PKG_VERSION)
+	if [ "${with_devel}" = "1" ]; then \
+		#install ub-os-component-dkms-bin; \
+		find . -name "*.ko" | xargs -I {} cp -a {} $(STAGING)/lib/modules/${kernelver}/updates/ ; \
+		#install ub-os-component-dkms-dev; \
+		cp -a include $(STAGING)/usr/src/$(PKG_NAME)-devel-$(PKG_VERSION)/; \
+		cp -a Module.symvers $(STAGING)/usr/src/$(PKG_NAME)-dev-$(PKG_VERSION)/; \
+		make clean kernelver=${kernelver}; \
+	else \
+		touch $(STAGING)/lib/modules/${kernelver}/updates/EMPTY_FILE; \
+		touch $(STAGING)/usr/src/$(PKG_NAME)-dev-$(PKG_VERSION)/EMPTY_FILE; \
+	fi
+	
+	# install ub-os-component-dkms
 	mkdir -p $(STAGING)/usr/src/$(PKG_NAME)-$(PKG_VERSION)
 	cp -a dkms.conf $(STAGING)/usr/src/$(PKG_NAME)-$(PKG_VERSION)/
-	cp -a dkms_post_build.sh $(STAGING)/usr/src/$(PKG_NAME)-$(PKG_VERSION)/
 	cp -a Makefile $(STAGING)/usr/src/$(PKG_NAME)-$(PKG_VERSION)/
 	cp -a drivers $(STAGING)/usr/src/$(PKG_NAME)-$(PKG_VERSION)/
 	cp -a include $(STAGING)/usr/src/$(PKG_NAME)-$(PKG_VERSION)/
+

@@ -17,19 +17,18 @@ Source0:        ub-os-component-dkms-%{version}.tar.gz
 The Out-Of-Tree kernel modules of UB OS Component
 
 %if %{with_devel}
-%package bin
+%package kmod-%{kernelver}
 Summary:        UB OS component binary package
 BuildRequires:  kernel-devel,gcc,make
 
-%description bin
-UB OS component development files, including header files and Module.symvers
-for secondary development.
+%description kmod-%{kernelver}
+UB OS component binary kernel modules
 
-%package devel
+%package devel-%{kernelver}
 Summary:        UB OS component development package
 BuildRequires:  kernel-devel,gcc,make
 
-%description devel
+%description devel-%{kernelver}
 UB OS component development files, including header files and Module.symvers
 for secondary development.
 %endif
@@ -74,16 +73,16 @@ dkms remove -m %{name} -v %{version} --all || true
 /usr/src/%{name}-%{version}/
 
 %if %{with_devel}
-%files bin
+%files kmod-%{kernelver}
 /lib/modules/%{kernelver}/updates/
 
-%post bin
+%post kmod-%{kernelver}
 depmod -a
 
-%postun bin
+%postun kmod-%{kernelver}
 depmod -a
 
-%files devel
+%files devel-%{kernelver}
 /usr/src/%{name}-devel-%{version}/
 %endif
 

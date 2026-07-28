@@ -1,5 +1,5 @@
 ub-os-component-dkms (PACKAGE_VERSION_NEED_TO_REPLACE-1) jammy; urgency=medium
 
-  * init
+  * init package release. Closes: #0001
 
  -- will_niutao <niutao2@huawei.com>  Thu, 16 Jul 2026 00:00:00 +0800
