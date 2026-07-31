@@ -8,6 +8,7 @@ VENDOR=$2
 PKG_VERSION=$3
 BUILD_DEVEL=""
 KERNELVER=`uname -r`
+VENDOR_CFLAGS=""
 shift 3
 
 ARCH=`uname -m`
@@ -75,6 +76,9 @@ mk_dkms_conf()
     cp ${ROOT_DIR}/vendor/dkms_vendor_${VENDOR}.conf ${BUILD_TMP_DIR}/${SRC_PKG_NAME}/dkms.conf
     cat ${ROOT_DIR}/dkms_base.conf >> ${BUILD_TMP_DIR}/${SRC_PKG_NAME}/dkms.conf
     sed -i "s/PACKAGE_VERSION_NEED_TO_REPLACE/${PKG_VERSION}/g" ${BUILD_TMP_DIR}/${SRC_PKG_NAME}/dkms.conf
+    vendor_cflags=`grep "VENDOR_CFLAGS" ${BUILD_TMP_DIR}/${SRC_PKG_NAME}/dkms.conf`
+    eval "$vendor_cflags"
+    export VENDOR_CFLAGS
 }
 
 build_deb()
@@ -90,7 +94,7 @@ build_deb()
     [[ -n "${KERNELVER}" ]] && export kernelver=${KERNELVER} || export kernelver=`uname -r`
     [[ -n "${BUILD_DEVEL}" ]] && export with_devel=1 || export with_devel=0
     
-    echo niutao $with_devel
+    echo "niutao $VENDOR_CFLAGS"
     dpkg-buildpackage -us -uc
 
     deb_f=`ls ${BUILD_TMP_DIR}/${PKG_NAME}_${PKG_VERSION}-*.deb`
@@ -126,6 +130,7 @@ build_rpm()
     rpmdefine=()
     [[ "${KERNELVER}" != "" ]] && rpmdefine+=(--define "kernelver ${KERNELVER}")
     [[ "${BUILD_DEVEL}" != "" ]] && rpmdefine+=(--define "with_devel 1")
+    rpmdefine+=(--define "vendor_cflags ${VENDOR_CFLAGS}")
 
     rpmbuild -ba ${BUILD_TMP_DIR}/${PKG_NAME}.spec "${rpmdefine[@]}"
 

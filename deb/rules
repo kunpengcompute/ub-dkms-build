@@ -18,7 +18,7 @@ override_dh_auto_build:
 	cp -a drivers ${DKMS_TMP_STAGING}
 
 	if [ "${with_devel}" = "1" ]; then \
-		make -j`nproc` kernelver=${kernelver}; \
+		make -j`nproc` kernelver=${kernelver} VENDPOR_CFLAGS="${VENDOR_CFLAGS}"; \
 	fi
 
 execute_before_dh_install:

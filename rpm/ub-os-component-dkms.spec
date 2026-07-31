@@ -1,6 +1,7 @@
 %global debug_package %{nil}
 %{!?kernelver: %define kernelver %(uname -r)}
 %{!?with_devel: %define with_devel 0}
+%{!?vendor_cflags: %define vendor_cflags ""}
 
 Name:           ub-os-component-dkms
 Version:        PACKAGE_VERSION_NEED_TO_REPLACE
@@ -38,7 +39,7 @@ for secondary development.
 
 %build
 %if %{with_devel}
-make -j`nproc` kernelver=%{kernelver}
+make -j`nproc` kernelver=%{kernelver} VENDOR_CFLAGS="%{vendor_cflags}"
 %endif
 
 %install
