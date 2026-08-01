@@ -51,9 +51,12 @@ mkdir -p %{buildroot}/lib/modules/%{kernelver}/updates/
 find %{_builddir}/%{name}-%{version} -name "*.ko" | xargs -I {} cp -a {} %{buildroot}/lib/modules/%{kernelver}/updates/
 
 #install ub-os-component-dkms-devel
-mkdir -p %{buildroot}/usr/src/%{name}-devel
-cp -a include %{buildroot}/usr/src/%{name}-devel/
-cp -a Module.symvers %{buildroot}/usr/src/%{name}-devel/
+mkdir -p %{buildroot}/usr/src/%{name}-dev
+cp -a include %{buildroot}/usr/src/%{name}-dev
+mkdir -p %{buildroot}/usr/include
+mv %{buildroot}/usr/src/%{name}-dev/include/uapi/* %{buildroot}/usr/include/
+rm -rf %{buildroot}/usr/src/%{name}-dev/include/uapi
+cp -a Module.symvers %{buildroot}/usr/src/%{name}-dev/
 
 make clean kernelver=%{kernelver}
 %endif
@@ -84,7 +87,8 @@ depmod -a
 depmod -a
 
 %files devel
-/usr/src/%{name}-devel/
+/usr/src/%{name}-dev/
+/usr/include/
 %endif
 
 %changelog

@@ -32,6 +32,9 @@ override_dh_auto_install:
 		find . -name "*.ko" | xargs -I {} cp -a {} $(STAGING)/lib/modules/${kernelver}/updates/ ; \
 		#install ub-os-component-dkms-dev; \
 		cp -a include $(STAGING)/usr/src/$(PKG_NAME)-dev/; \
+		mkdir -p $(STAGING)/usr/include; \
+		mv $(STAGING)/usr/src/$(PKG_NAME)-dev/include/uapi/* $(STAGING)/usr/include/; \
+		rm -rf $(STAGING)/usr/src/$(PKG_NAME)-dev/include/uapi; \
 		cp -a Module.symvers $(STAGING)/usr/src/$(PKG_NAME)-dev/; \
 	else \
 		touch $(STAGING)/lib/modules/${kernelver}/updates/EMPTY_FILE; \
